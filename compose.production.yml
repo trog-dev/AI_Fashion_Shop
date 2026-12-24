@@ -1,0 +1,54 @@
+services:
+  postgres:
+    # local-only binding from docker-compose.yml
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://fashion:${POSTGRES_PASSWORD}@postgres:5432/fashion
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      LLM_TOKEN: ${LLM_TOKEN}
+      LLM_URL: http://llm:8010
+      UPLOAD_DIR: /uploads
+      EMBEDDING_MODEL_DIR: /app/backend/embedding_models/multilingual-e5-small
+      EMBEDDING_CACHE_PATH: /app/backend/.embedding-cache/catalog.sqlite3
+      EMBEDDING_THREADS: 2
+    volumes:
+      - media:/uploads
+      - ./backend/embedding_models:/app/backend/embedding_models:ro
+      - embedding_cache:/app/backend/.embedding-cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+  llm:
+    build: ./llm
+    environment:
+      LLM_TOKEN: ${LLM_TOKEN}
+      HF_HUB_OFFLINE: 1
+      TRANSFORMERS_OFFLINE: 1
+      FASHION_ADAPTER: ${FASHION_ADAPTER:-fashion-adapter}
+    volumes:
+      - ./llm/models:/app/models:ro
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: deployment/Dockerfile
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+    restart: unless-stopped
+volumes:
+  media:
+  embedding_cache:
+  caddy_data:
+  caddy_config:

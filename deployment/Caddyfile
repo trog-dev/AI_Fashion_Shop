@@ -1,0 +1,22 @@
+{$DOMAIN} {
+    encode gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        X-Frame-Options DENY
+    }
+    @private path /api/docs /api/redoc /api/openapi.json
+    respond @private 404
+    handle_path /api/* {
+        reverse_proxy backend:8001 {
+            transport http {
+                response_header_timeout 140s
+            }
+        }
+    }
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}

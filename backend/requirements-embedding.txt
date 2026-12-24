@@ -1,0 +1,4 @@
+# CPU only, no CUDA or separate PyTorch installation needed.
+numpy==1.26.4
+onnxruntime==1.20.1
+tokenizers==0.21.0

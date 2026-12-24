@@ -1,0 +1,13 @@
+.env
+.venv/
+node_modules/
+__pycache__/
+dist/
+uploads/
+llm/models/*
+!llm/models/.gitkeep
+*.tsbuildinfo
+
+# Local embedding weights and disposable search index.
+backend/embedding_models/
+backend/.embedding-cache/

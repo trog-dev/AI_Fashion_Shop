@@ -1,0 +1,8 @@
+# Optional Linux GPU host, Docker Compose supports gpus: all; requires NVIDIA container runtime.
+services:
+  llm:
+    build:
+      context: ./llm
+      args:
+        TORCH_INDEX: https://download.pytorch.org/whl/cu124
+    gpus: all
